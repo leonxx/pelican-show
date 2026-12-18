@@ -12,12 +12,9 @@ export async function onRequest(context) {
     });
   }
 
-  // /api -> https://vpsnat.com
-  // /api/items/232 -> https://vpsnat.com
   const subPath = params.path ? `/${params.path.join("/")}` : "";
   const targetUrl = `https://vpsnat.com{subPath}`;
 
-  // Cloudflare 边缘缓存（60秒）
   const cache = caches.default;
   const cacheKey = new Request(targetUrl, { method: "GET" });
   const cachedResponse = await cache.match(cacheKey);
@@ -28,6 +25,7 @@ export async function onRequest(context) {
   const upstreamHeaders = new Headers({
     "Authorization": `Bearer ${env.PELICAN_API_KEY}`,
     "Accept": "application/json",
+    "User-Agent": "PelicanShowcase-CFPages/1.0",
   });
 
   const ifNoneMatch = request.headers.get("If-None-Match");
