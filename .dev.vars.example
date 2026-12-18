@@ -1,0 +1,2 @@
+# 复制本文件为 .dev.vars 并填入你的有效 API Key（切勿提交 .dev.vars 到 Git）
+PELICAN_API_KEY=your_api_key_here

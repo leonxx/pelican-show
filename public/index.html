@@ -6,168 +6,697 @@
   <title>Pelican Showcase</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; display: flex; height: 100vh; color: #1f2937; background: #f9fafb; }
-    #sidebar { width: 320px; border-right: 1px solid #e5e7eb; background: #fff; display: flex; flex-direction: column; }
-    #sidebar-header { padding: 14px 16px; border-bottom: 1px solid #e5e7eb; font-size: 13px; color: #6b7280; }
-    #sidebar-header h2 { margin: 0 0 4px 0; font-size: 16px; color: #111827; }
-    #list { flex: 1; overflow-y: auto; padding: 12px; }
-    .group-title { font-size: 13px; font-weight: 600; color: #374151; background: #f3f4f6; padding: 6px 10px; border-radius: 6px; margin: 12px 0 6px 0; display: flex; justify-content: space-between; }
-    .group-title:first-child { margin-top: 0; }
-    .item { padding: 10px; cursor: pointer; border-radius: 6px; border: 1px solid transparent; margin-bottom: 6px; transition: all 0.15s; }
-    .item:hover { background: #f3f4f6; }
-    .item.active { background: #eff6ff; border-color: #93c5fd; }
-    .item-top { display: flex; justify-content: space-between; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
-    .item-meta { font-size: 12px; color: #6b7280; display: flex; gap: 8px; flex-wrap: wrap; }
-    .badge { background: #e5e7eb; color: #374151; padding: 1px 6px; border-radius: 4px; font-size: 11px; }
-    #viewer { flex: 1; display: flex; flex-direction: column; background: #fff; }
-    #viewer-bar { padding: 10px 16px; border-bottom: 1px solid #e5e7eb; font-size: 13px; color: #4b5563; display: flex; justify-content: space-between; align-items: center; min-height: 44px; gap: 12px; }
-    #work-title { font-weight: 600; color: #111827; }
-    iframe { flex: 1; border: none; width: 100%; height: 100%; background: #fff; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: #1f2937;
+      background: #f3f4f6;
+    }
+
+    /* 顶部两行控制栏 */
+    #topbar {
+      background: #fff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 12px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .control-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .row-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #4b5563;
+      flex-shrink: 0;
+      margin-right: 4px;
+    }
+    .pill-list {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 0;
+    }
+    .time-scroll {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+    .pill {
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: #374151;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      line-height: 1.3;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .pill:hover {
+      background: #f3f4f6;
+      border-color: #9ca3af;
+    }
+    .pill.active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #fff;
+      font-weight: 600;
+    }
+    .status-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+      font-size: 12px;
+      color: #6b7280;
+      flex-shrink: 0;
+    }
+    #refresh-btn {
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: #374151;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    #refresh-btn:hover:not(:disabled) { background: #f3f4f6; }
+    #refresh-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* 主展示区 */
+    #stage {
+      flex: 1;
+      padding: 18px 20px 28px;
+      width: 100%;
+      max-width: 1800px;
+      margin: 0 auto;
+    }
+
+    /* 全部分组：2行3列 */
+    #gallery.grid-all {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    /* 单个分组：放大居中展示 */
+    #gallery.single-view {
+      display: flex;
+      justify-content: center;
+    }
+    #gallery.single-view .card {
+      width: 100%;
+      max-width: 1360px;
+    }
+    #gallery.single-view .frame-wrap {
+      aspect-ratio: 16 / 10;
+      max-height: calc(100vh - 190px);
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+    }
+    .frame-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #f9fafb;
+      overflow: hidden;
+    }
+    .frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #fff;
+    }
+    .frame-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6b7280;
+      font-size: 13px;
+      padding: 16px;
+      text-align: center;
+    }
+    .card-caption {
+      padding: 10px 14px;
+      border-top: 1px solid #e5e7eb;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: #111827;
+    }
+    .caption-text {
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .caption-action {
+      border: none;
+      background: transparent;
+      color: #2563eb;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .caption-action:hover {
+      background: #eff6ff;
+    }
+
+    .empty-state {
+      width: 100%;
+      padding: 60px 16px;
+      text-align: center;
+      color: #6b7280;
+      font-size: 14px;
+    }
+
+    @media (max-width: 1100px) {
+      #gallery.grid-all {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 680px) {
+      #topbar { padding: 10px 12px; }
+      #stage { padding: 12px; }
+      #gallery.grid-all {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
-  <div id="sidebar">
-    <div id="sidebar-header">
-      <h2>Pelican Showcase</h2>
-      <div id="latest-time">加载中...</div>
+  <header id="topbar">
+    <!-- 第一行：分组选择（全部分组 / 单个分组） -->
+    <div class="control-row">
+      <span class="row-label">分组</span>
+      <div id="group-bar" class="pill-list"></div>
+      <div class="status-area">
+        <span id="status-text">加载中...</span>
+        <button id="refresh-btn" type="button">刷新</button>
+      </div>
     </div>
-    <div id="list"></div>
-  </div>
 
-  <div id="viewer">
-    <div id="viewer-bar">
-      <span id="work-title">请在左侧选择作品预览</span>
-      <span id="current-info"></span>
+    <!-- 第二行：时间选择 -->
+    <div class="control-row">
+      <span class="row-label">时间</span>
+      <div id="time-bar" class="pill-list time-scroll"></div>
     </div>
-    <!-- 隔离沙箱 iframe -->
-    <iframe id="preview" sandbox="allow-scripts"></iframe>
-  </div>
+  </header>
+
+  <main id="stage">
+    <div id="gallery" class="grid-all"></div>
+  </main>
 
   <script>
-    const listEl = document.getElementById("list");
-    const latestTimeEl = document.getElementById("latest-time");
-    const workTitleEl = document.getElementById("work-title");
-    const currentInfoEl = document.getElementById("current-info");
-    const previewEl = document.getElementById("preview");
+    const POLL_INTERVAL_MS = 60_000;
+    const ALL_GROUPS_KEY = "__ALL__";
+    const LATEST_TIME_KEY = "__LATEST__";
 
-    let currentItemId = null;
+    const groupBarEl = document.getElementById("group-bar");
+    const timeBarEl = document.getElementById("time-bar");
+    const statusTextEl = document.getElementById("status-text");
+    const refreshBtn = document.getElementById("refresh-btn");
+    const galleryEl = document.getElementById("gallery");
+
+    let pollIntervalMs = POLL_INTERVAL_MS;
     let lastEtag = null;
+    let pollTimer = null;
+    let retryNotBefore = 0;
+    let renderSeq = 0;
+
+    let groupsData = [];
+    let selectedGroupKey = ALL_GROUPS_KEY;
+    let selectedTimeKey = LATEST_TIME_KEY;
+
+    // 缓存已拉取的作品正文，避免重复请求
+    const itemCache = new Map();
 
     function formatTime(isoStr) {
       if (!isoStr) return "";
       const d = new Date(isoStr);
-      return d.toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+      if (Number.isNaN(d.getTime())) return String(isoStr);
+      return d.toLocaleString("zh-CN", {
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+
+    // 用于全部分组模式下按小时批次聚合时间（如 2026-12-18 20:00）
+    function getTimeBucketKey(isoStr) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return String(isoStr);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      const h = String(d.getHours()).padStart(2, "0");
+      return `${y}-${m}-${day} ${h}:00`;
+    }
+
+    function formatBucketLabel(bucketKey) {
+      // "2026-12-18 20:00" -> "12/18 20:00"
+      const m = bucketKey.match(/^\d{4}-(\d{2})-(\d{2})\s(\d{2}:\d{2})$/);
+      return m ? `${m[1]}/${m[2]} ${m[3]}` : bucketKey;
     }
 
     function formatLatency(ms) {
-      return typeof ms === "number" ? `${(ms / 1000).toFixed(1)}s` : "";
+      if (typeof ms !== "number") return "未知耗时";
+      return `${(ms / 1000).toFixed(1)}s`;
     }
 
-    // 1. 拉取清单（支持 ETag 条件请求）
-    async function loadList() {
+    function parseRetryAfterMs(headerVal) {
+      if (!headerVal) return pollIntervalMs;
+      const seconds = Number(headerVal);
+      if (Number.isFinite(seconds) && seconds >= 0) {
+        return Math.max(seconds * 1000, 1000);
+      }
+      const dateMs = Date.parse(headerVal);
+      if (!Number.isNaN(dateMs)) {
+        return Math.max(dateMs - Date.now(), 1000);
+      }
+      return pollIntervalMs;
+    }
+
+    function buildProxyPath(item) {
+      if (item && typeof item.content_url === "string") {
+        try {
+          const parsed = new URL(item.content_url, window.location.origin);
+          const match = parsed.pathname.match(/\/items\/\d+$/);
+          if (match) return `/api${match[0]}`;
+        } catch {
+          // fallback below
+        }
+      }
+      return `/api/items/${encodeURIComponent(item.id)}`;
+    }
+
+    function wrapRenderableContent(rawContent) {
+      const trimmed = rawContent.trim();
+      if (/^(<\?xml[\s\S]*?)?<svg[\s>]/i.test(trimmed)) {
+        return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>html,body{margin:0;height:100%;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden;}svg{width:100%;height:100%;display:block;}</style></head><body>${trimmed}</body></html>`;
+      }
+      return rawContent;
+    }
+
+    function buildMessageDoc(text, isError = false) {
+      const color = isError ? "#dc2626" : "#6b7280";
+      const escaped = String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      return `<!DOCTYPE html><html><body style="font-family:system-ui,sans-serif;height:100vh;margin:0;display:flex;align-items:center;justify-content:center;color:${color};font-size:13px;padding:16px;box-sizing:border-box;text-align:center;">${escaped}</body></html>`;
+    }
+
+    function normalizeGroups(rawGroups) {
+      return rawGroups.map((group, idx) => {
+        const key = String(group.id ?? idx);
+        const items = (Array.isArray(group.items) ? [...group.items] : []).sort((a, b) => {
+          const ta = Date.parse(a.generated_at || "") || 0;
+          const tb = Date.parse(b.generated_at || "") || 0;
+          return tb - ta; // 按时间降序，确保第 0 项为最后时间
+        });
+        return {
+          key,
+          id: group.id,
+          name: group.name || `分组 ${idx + 1}`,
+          platform: group.platform || "",
+          items,
+        };
+      });
+    }
+
+    function scheduleNextPoll(delayMs = pollIntervalMs) {
+      if (pollTimer) clearTimeout(pollTimer);
+      pollTimer = setTimeout(() => loadList(false), Math.max(delayMs, pollIntervalMs));
+    }
+
+    function renderGroupBar() {
+      groupBarEl.textContent = "";
+
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = "pill" + (selectedGroupKey === ALL_GROUPS_KEY ? " active" : "");
+      allBtn.textContent = `全部分组 (${groupsData.length})`;
+      allBtn.addEventListener("click", () => {
+        if (selectedGroupKey === ALL_GROUPS_KEY) return;
+        selectedGroupKey = ALL_GROUPS_KEY;
+        selectedTimeKey = LATEST_TIME_KEY;
+        renderAll();
+      });
+      groupBarEl.appendChild(allBtn);
+
+      groupsData.forEach((group) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill" + (selectedGroupKey === group.key ? " active" : "");
+        btn.textContent = group.name;
+        btn.addEventListener("click", () => {
+          if (selectedGroupKey === group.key) return;
+          selectedGroupKey = group.key;
+          selectedTimeKey = LATEST_TIME_KEY;
+          renderAll();
+        });
+        groupBarEl.appendChild(btn);
+      });
+    }
+
+    function getTimeOptions() {
+      if (selectedGroupKey === ALL_GROUPS_KEY) {
+        const bucketSet = new Set();
+        groupsData.forEach((group) => {
+          group.items.forEach((item) => {
+            const b = getTimeBucketKey(item.generated_at);
+            if (b) bucketSet.add(b);
+          });
+        });
+        const sortedBuckets = [...bucketSet].sort((a, b) => (a < b ? 1 : -1));
+        return [
+          { key: LATEST_TIME_KEY, label: "最新时间" },
+          ...sortedBuckets.map((b) => ({ key: b, label: formatBucketLabel(b) })),
+        ];
+      }
+
+      const group = groupsData.find((g) => g.key === selectedGroupKey);
+      if (!group || group.items.length === 0) return [];
+      return group.items.map((item, idx) => ({
+        key: String(item.id),
+        label: idx === 0 ? `${formatTime(item.generated_at)} (最新)` : formatTime(item.generated_at),
+      }));
+    }
+
+    function renderTimeBar() {
+      timeBarEl.textContent = "";
+      const options = getTimeOptions();
+
+      if (options.length === 0) {
+        const empty = document.createElement("span");
+        empty.style.fontSize = "12px";
+        empty.style.color = "#9ca3af";
+        empty.textContent = "暂无可选时间";
+        timeBarEl.appendChild(empty);
+        return;
+      }
+
+      // 确保当前 selectedTimeKey 有效，否则回退到最新（第 0 项）
+      if (selectedGroupKey === ALL_GROUPS_KEY) {
+        const exists = options.some((opt) => opt.key === selectedTimeKey);
+        if (!exists) selectedTimeKey = LATEST_TIME_KEY;
+      } else {
+        const exists = options.some((opt) => opt.key === selectedTimeKey);
+        if (!exists) selectedTimeKey = options[0].key;
+      }
+
+      options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill" + (selectedTimeKey === opt.key ? " active" : "");
+        btn.textContent = opt.label;
+        btn.addEventListener("click", () => {
+          if (selectedTimeKey === opt.key) return;
+          selectedTimeKey = opt.key;
+          renderTimeBar();
+          renderGallery();
+        });
+        timeBarEl.appendChild(btn);
+      });
+    }
+
+    async function fetchItemContent(item) {
+      if (itemCache.has(item.id)) {
+        return itemCache.get(item.id);
+      }
+
+      const proxyPath = buildProxyPath(item);
+      const res = await fetch(proxyPath, {
+        method: "GET",
+        credentials: "omit",
+      });
+
+      if (res.status === 429 || res.status === 503) {
+        const retryMs = parseRetryAfterMs(res.headers.get("Retry-After"));
+        retryNotBefore = Date.now() + retryMs;
+        throw new Error(`服务繁忙 (${res.status})，请 ${Math.ceil(retryMs / 1000)}s 后重试`);
+      }
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const json = await res.json();
+      if (typeof json.code === "number" && json.code !== 0) {
+        throw new Error(json.message || `API error ${json.code}`);
+      }
+
+      const rawContent =
+        json.data?.response_text ||
+        json.data?.content ||
+        json.data?.html ||
+        json.data?.svg;
+
+      if (!rawContent) {
+        throw new Error("未找到作品正文内容");
+      }
+
+      const wrapped = wrapRenderableContent(rawContent);
+      itemCache.set(item.id, wrapped);
+      return wrapped;
+    }
+
+    function createCard(group, item, isAllView, seq) {
+      const card = document.createElement("article");
+      card.className = "card";
+
+      const frameWrap = document.createElement("div");
+      frameWrap.className = "frame-wrap";
+
+      if (!item) {
+        const placeholder = document.createElement("div");
+        placeholder.className = "frame-placeholder";
+        placeholder.textContent = "该时段暂无作品";
+        frameWrap.appendChild(placeholder);
+      } else {
+        const iframe = document.createElement("iframe");
+        iframe.setAttribute("sandbox", "allow-scripts");
+        iframe.setAttribute("referrerpolicy", "no-referrer");
+        iframe.title = `${group.name}-${item.model_id || "unknown"}`;
+
+        if (itemCache.has(item.id)) {
+          iframe.srcdoc = itemCache.get(item.id);
+        } else {
+          iframe.srcdoc = buildMessageDoc("正在加载作品...");
+          fetchItemContent(item)
+            .then((html) => {
+              if (seq !== renderSeq) return;
+              iframe.srcdoc = html;
+            })
+            .catch((err) => {
+              if (seq !== renderSeq) return;
+              iframe.srcdoc = buildMessageDoc("加载失败: " + err.message, true);
+            });
+        }
+        frameWrap.appendChild(iframe);
+      }
+
+      const caption = document.createElement("div");
+      caption.className = "card-caption";
+
+      const captionText = document.createElement("span");
+      captionText.className = "caption-text";
+      if (item) {
+        const model = item.model_id || "unknown";
+        const latency = formatLatency(item.latency_ms);
+        captionText.textContent = `${group.name}-${model}-${latency}`;
+        captionText.title = `${group.name}-${model}-${latency} (${formatTime(item.generated_at)})`;
+      } else {
+        captionText.textContent = `${group.name}-暂无作品`;
+      }
+      caption.appendChild(captionText);
+
+      if (isAllView) {
+        const zoomBtn = document.createElement("button");
+        zoomBtn.type = "button";
+        zoomBtn.className = "caption-action";
+        zoomBtn.textContent = "放大";
+        zoomBtn.addEventListener("click", () => {
+          selectedGroupKey = group.key;
+          selectedTimeKey = item ? String(item.id) : LATEST_TIME_KEY;
+          renderAll();
+        });
+        caption.appendChild(zoomBtn);
+      }
+
+      card.append(frameWrap, caption);
+      return card;
+    }
+
+    function renderGallery() {
+      const seq = ++renderSeq;
+      galleryEl.textContent = "";
+
+      if (groupsData.length === 0) {
+        galleryEl.className = "single-view";
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "暂无已发布作品";
+        galleryEl.appendChild(empty);
+        return;
+      }
+
+      if (selectedGroupKey === ALL_GROUPS_KEY) {
+        galleryEl.className = "grid-all";
+        groupsData.forEach((group) => {
+          let item = null;
+          if (selectedTimeKey === LATEST_TIME_KEY) {
+            item = group.items[0] || null;
+          } else {
+            item =
+              group.items.find(
+                (it) => getTimeBucketKey(it.generated_at) === selectedTimeKey
+              ) || null;
+          }
+          galleryEl.appendChild(createCard(group, item, true, seq));
+        });
+      } else {
+        galleryEl.className = "single-view";
+        const group = groupsData.find((g) => g.key === selectedGroupKey);
+        if (!group) return;
+        const item =
+          group.items.find((it) => String(it.id) === selectedTimeKey) ||
+          group.items[0] ||
+          null;
+        galleryEl.appendChild(createCard(group, item, false, seq));
+      }
+    }
+
+    function renderAll() {
+      renderGroupBar();
+      renderTimeBar();
+      renderGallery();
+    }
+
+    // 拉取清单（支持 ETag 条件请求与 429/503 Retry-After 退避）
+    async function loadList(isManual = false) {
+      const now = Date.now();
+      if (now < retryNotBefore) {
+        const waitSec = Math.ceil((retryNotBefore - now) / 1000);
+        statusTextEl.textContent = `触发限流/退避中，${waitSec}s 后重试`;
+        scheduleNextPoll(retryNotBefore - now);
+        return;
+      }
+
+      refreshBtn.disabled = true;
+      let nextDelay = pollIntervalMs;
+
       try {
         const headers = {};
         if (lastEtag) headers["If-None-Match"] = lastEtag;
 
-        const res = await fetch("/api", { headers });
-        if (res.status === 304) return;
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const res = await fetch("/api", {
+          method: "GET",
+          headers,
+          credentials: "omit",
+        });
+
+        if (res.status === 429 || res.status === 503) {
+          const retryMs = parseRetryAfterMs(res.headers.get("Retry-After"));
+          retryNotBefore = Date.now() + retryMs;
+          nextDelay = Math.max(retryMs, pollIntervalMs);
+          statusTextEl.textContent = `服务繁忙 (${res.status})，${Math.ceil(retryMs / 1000)}s 后重试`;
+          return;
+        }
+
+        if (res.status === 304) {
+          if (isManual && !statusTextEl.textContent.includes("已是最新")) {
+            statusTextEl.textContent += "（已是最新）";
+          }
+          return;
+        }
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
 
         const etag = res.headers.get("ETag");
         if (etag) lastEtag = etag;
 
         const json = await res.json();
+        if (typeof json.code === "number" && json.code !== 0) {
+          throw new Error(json.message || `API error ${json.code}`);
+        }
+
         const data = json.data || {};
-        const groups = data.groups || [];
+        if (typeof data.poll_interval_seconds === "number" && data.poll_interval_seconds >= 60) {
+          pollIntervalMs = data.poll_interval_seconds * 1000;
+          nextDelay = pollIntervalMs;
+        }
+
+        if (data.enabled === false) {
+          statusTextEl.textContent = "展示功能当前已关闭";
+          groupsData = [];
+          renderAll();
+          return;
+        }
+
+        groupsData = normalizeGroups(Array.isArray(data.groups) ? data.groups : []);
+
+        // 若之前选中的分组已不存在，回退到全部分组
+        if (
+          selectedGroupKey !== ALL_GROUPS_KEY &&
+          !groupsData.some((g) => g.key === selectedGroupKey)
+        ) {
+          selectedGroupKey = ALL_GROUPS_KEY;
+          selectedTimeKey = LATEST_TIME_KEY;
+        }
 
         if (data.latest_generated_at) {
-          latestTimeEl.textContent = `最新生成: ${formatTime(data.latest_generated_at)}`;
+          statusTextEl.textContent = `最新生成: ${formatTime(data.latest_generated_at)}`;
+        } else {
+          statusTextEl.textContent = `共 ${groupsData.length} 个分组`;
         }
 
-        listEl.innerHTML = "";
-        let firstItem = null;
-        let firstEl = null;
-
-        groups.forEach(group => {
-          // 每个分组只保留前 5 张
-          const topItems = (group.items || []).slice(0, 5);
-
-          const title = document.createElement("div");
-          title.className = "group-title";
-          title.innerHTML = `<span>${group.name}</span><span>最新 ${topItems.length} 张</span>`;
-          listEl.appendChild(title);
-
-          topItems.forEach(item => {
-            const div = document.createElement("div");
-            div.className = "item" + (item.id === currentItemId ? " active" : "");
-            div.innerHTML = `
-              <div class="item-top">
-                <span>#${item.id} · ${item.model_id}</span>
-                <span>${formatTime(item.generated_at)}</span>
-              </div>
-              <div class="item-meta">
-                <span class="badge">${item.reasoning_effort || "default"}</span>
-                <span>耗时 ${formatLatency(item.latency_ms)}</span>
-              </div>
-            `;
-            div.onclick = () => selectItem(item, group.name, div);
-            listEl.appendChild(div);
-
-            if (!firstItem) {
-              firstItem = item;
-              firstEl = div;
-            }
-          });
-        });
-
-        // 首次加载自动打开最新第一个作品
-        if (!currentItemId && firstItem) {
-          selectItem(firstItem, groups[0]?.name || "", firstEl);
-        }
+        renderAll();
       } catch (err) {
-        latestTimeEl.textContent = "加载清单失败: " + err.message;
+        statusTextEl.textContent = "加载清单失败: " + err.message;
+      } finally {
+        refreshBtn.disabled = false;
+        scheduleNextPoll(nextDelay);
       }
     }
 
-    // 2. 加载作品正文
-    async function selectItem(item, groupName, el) {
-      currentItemId = item.id;
-      document.querySelectorAll(".item").forEach(n => n.classList.remove("active"));
-      if (el) el.classList.add("active");
-
-      workTitleEl.textContent = `[${groupName}] #${item.id}`;
-      currentInfoEl.textContent = `模型: ${item.model_id} (${item.reasoning_effort}) | 耗时: ${formatLatency(item.latency_ms)} | ${formatTime(item.generated_at)}`;
-      previewEl.srcdoc = "<p style='padding:20px;color:#666'>正在加载作品正文...</p>";
-
-      try {
-        const proxyPath = item.content_url
-          ? item.content_url.replace("/api/v1/public/pelican-showcase", "/api")
-          : `/api/items/${item.id}`;
-
-        const res = await fetch(proxyPath);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        const json = await res.json();
-        const htmlContent = json.data?.response_text;
-
-        if (!htmlContent) {
-          throw new Error("未找到 response_text 正文内容");
-        }
-
-        // 尝试从返回的 HTML 中提取 <title> 展示在顶部栏
-        const titleMatch = htmlContent.match(/<title[^>]*>([^<]+)<\/title>/i);
-        if (titleMatch && titleMatch[1]) {
-          workTitleEl.textContent = `[${groupName}] #${item.id} · ${titleMatch[1].trim()}`;
-        }
-
-        previewEl.srcdoc = htmlContent;
-      } catch (err) {
-        previewEl.srcdoc = `<p style='color:#dc2626;padding:20px'>加载正文失败: ${err.message}</p>`;
-      }
-    }
-
-    loadList();
-    setInterval(loadList, 60000);
+    refreshBtn.addEventListener("click", () => loadList(true));
+    loadList(false);
   </script>
 </body>
 </html>
